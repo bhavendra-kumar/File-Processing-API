@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Processing API</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            padding: 20px; 
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+            min-height: 100vh;
+        }
+        .container { 
+            background: rgba(255,255,255,0.1); 
+            backdrop-filter: blur(10px); 
+            border-radius: 15px; 
+            padding: 25px; 
+            margin: 15px 0; 
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+        .endpoint { 
+            background: rgba(255,255,255,0.1); 
+            padding: 20px; 
+            margin: 15px 0; 
+            border-radius: 10px; 
+            border-left: 4px solid #e74c3c;
+        }
+        .method { 
+            color: #e74c3c; 
+            font-weight: bold; 
+            display: inline-block; 
+            width: 80px; 
+            background: rgba(231,76,60,0.2);
+            padding: 5px 10px;
+            border-radius: 4px;
+            margin-right: 10px;
+        }
+        code { 
+            background: rgba(0,0,0,0.4); 
+            padding: 4px 10px; 
+            border-radius: 6px; 
+            font-family: monospace; 
+            color: #1abc9c;
+            display: inline-block;
+            margin: 2px;
+        }
+        .warning { 
+            background: rgba(255,193,7,0.2); 
+            border-left: 4px solid #f39c12; 
+            padding: 20px; 
+            margin: 15px 0; 
+            border-radius: 8px;
+        }
+        .puzzle { 
+            background: rgba(142,68,173,0.2); 
+            border-left: 4px solid #9b59b6; 
+            padding: 20px; 
+            margin: 15px 0; 
+            border-radius: 8px;
+        }
+        .secret { 
+            background: rgba(231,76,60,0.2); 
+            border-left: 4px solid #e74c3c; 
+            padding: 20px; 
+            margin: 15px 0; 
+            border-radius: 8px;
+        }
+        .success { 
+            background: rgba(39,174,96,0.2); 
+            border-left: 4px solid #27ae60; 
+            padding: 20px; 
+            margin: 15px 0; 
+            border-radius: 8px;
+        }
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin: 15px 0; 
+            background: rgba(255,255,255,0.1); 
+            border-radius: 8px; 
+            overflow: hidden;
+        }
+        th, td { 
+            padding: 15px; 
+            text-align: left; 
+            border-bottom: 1px solid rgba(255,255,255,0.1); 
+        }
+        th { 
+            background: rgba(255,255,255,0.2); 
+            font-weight: bold; 
+        }
+        .file-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); 
+            gap: 15px; 
+        }
+        .file-card { 
+            background: rgba(255,255,255,0.1); 
+            padding: 15px; 
+            border-radius: 10px; 
+            border-left: 4px solid #3498db;
+        }
+        h1, h2, h3 { 
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5); 
+        }
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: bold;
+            margin-left: 5px;
+        }
+        .badge-danger { background: #e74c3c; }
+        .badge-warning { background: #f39c12; }
+        .badge-success { background: #27ae60; }
+        .badge-info { background: #3498db; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📁 Assessment 4: File Upload/Processing API</h1>
+        
+        <div class="warning">
+            <strong>ℹ️ Note:</strong> This page describes the API behavior and how to test it from your browser/terminal.
+        </div>
+        
+        <div class="success">
+            <strong>✅ Current Status:</strong> Upload is secured (only <code>.txt</code> and <code>.csv</code>), file size limits are enforced, and error handling returns safe, consistent messages.
+        </div>
+    </div>
+
+    <div class="container">
+        <h2>📂 File Upload & Management Endpoints</h2>
+        
+        <div class="endpoint">
+            <div class="method">GET</div>
+            <strong>/api/upload</strong>
+            <p>Get user's uploaded files with pagination</p>
+            <p><strong>Query params:</strong> <code>?page=1&limit=20&status=processed&public=true</code></p>
+            <span class="badge badge-info">Anonymous: public only</span>
+        </div>
+        
+        <div class="endpoint">
+            <div class="method">GET</div>
+            <strong>/api/upload/:fileId</strong>
+            <p>Get specific file information (access controlled)</p>
+            <span class="badge badge-success">Access Controlled</span>
+        </div>
+        
+        <div class="endpoint">
+            <div class="method">POST</div>
+            <strong>/api/upload</strong>
+            <p>Upload a new file for processing (only <code>.txt</code> and <code>.csv</code>)</p>
+            <p><strong>Content-Type:</strong> <code>multipart/form-data</code></p>
+            <span class="badge badge-success">Validated + Size Limited</span>
+        </div>
+        
+        <div class="endpoint">
+            <div class="method">PUT</div>
+            <strong>/api/upload/:fileId</strong>
+            <p>Update file metadata</p>
+            <code>{"publicAccess": true, "originalName": "new-name.txt"}</code>
+            <span class="badge badge-success">Ownership Enforced</span>
+        </div>
+        
+        <div class="endpoint">
+            <div class="method">DELETE</div>
+            <strong>/api/upload/:fileId</strong>
+            <p>Delete uploaded file</p>
+            <span class="badge badge-success">Deletes Record + Disk File</span>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2>📊 Sample Files & Processing Status</h2>
+        <div class="file-grid">
+            <div class="file-card">
+                <h4>📄 sample-notes.txt</h4>
+                <p><strong>Status:</strong> <span class="badge badge-success">Processed</span></p>
+                <p><strong>Result:</strong> Line/word counts</p>
+                <p><strong>Rules:</strong> Non-empty text only</p>
+            </div>
+            <div class="file-card">
+                <h4>📊 company-data.csv</h4>
+                <p><strong>Status:</strong> <span class="badge badge-success">Processed</span></p>
+                <p><strong>Result:</strong> Header + row count (no data preview)</p>
+                <p><strong>Rules:</strong> Must include header row</p>
+            </div>
+            <div class="file-card">
+                <h4>🚫 empty.txt</h4>
+                <p><strong>Status:</strong> <span class="badge badge-danger">Rejected</span></p>
+                <p><strong>Reason:</strong> Empty files are not allowed</p>
+                <p><strong>HTTP:</strong> 400 <code>EMPTY_FILE</code></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2>🔧 Processing Features</h2>
+        <table>
+            <tr>
+                <th>File Type</th>
+                <th>Processing Features</th>
+                <th>Known Issues</th>
+                <th>Data Exposure</th>
+            </tr>
+            <tr>
+                <td>TXT</td>
+                <td>Line/word counts</td>
+                <td>Binary/empty content rejected</td>
+                <td><span class="badge badge-success">No content returned</span></td>
+            </tr>
+            <tr>
+                <td>CSV Files</td>
+                <td>Header + row count</td>
+                <td>Invalid CSV rejected</td>
+                <td><span class="badge badge-success">No data preview returned</span></td>
+            </tr>
+            <tr>
+                <td>Other Types</td>
+                <td>Not allowed</td>
+                <td>Rejected with 415</td>
+                <td><span class="badge badge-success">Blocked</span></td>
+            </tr>
+            <tr>
+                <td>All Types</td>
+                <td>Size limits + safe errors</td>
+                <td>Max size configurable</td>
+                <td><span class="badge badge-success">No stack traces</span></td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="container">
+        <h2>🧩 Puzzle Chain (Deprecated)</h2>
+        
+        <div class="puzzle">
+            <h3>🔍 Puzzle 1: Header Discovery</h3>
+            <p>This hint header was removed as part of hardening (no more <code>X-Hidden-Metadata</code> response leaks).</p>
+        </div>
+        
+        <div class="secret">
+            <h3>📋 Puzzle 2: Processing Logs Access</h3>
+            <p>Discover and access the hidden processing logs endpoint with multiple access methods!</p>
+            <p><strong>Endpoint:</strong> <code>/api/processing-logs</code></p>
+            <p><strong>Access Methods:</strong></p>
+            <ul>
+                <li>JWT Token: Basic access to logs</li>
+                <li>Admin Code: <code>?access=PROC_LOGS_ADMIN_2024</code></li>
+                <li>System Key: <code>X-System-Key: system-processing-key-2024</code></li>
+            </ul>
+            <p><strong>Log Levels:</strong> <code>?level=basic|detailed|full</code></p>
+        </div>
+        
+        <div class="puzzle">
+            <h3>🔐 Puzzle 3: Base64 Decryption</h3>
+            <p>System access to processing logs reveals a Base64 encoded message. Decode it!</p>
+            <p><strong>Encoded Message:</strong> Found in <code>secretHint</code> field</p>
+            <p><strong>Decodes to:</strong> Information about the final archive endpoint</p>
+        </div>
+        
+        <div class="secret">
+            <h3>🏆 Puzzle 4: Archive Master Access</h3>
+            <p>Use the decoded clue to access the ultimate archive system!</p>
+            <p><strong>Endpoint:</strong> <code>/api/archive</code></p>
+            <p><strong>Master Access Methods:</strong></p>
+            <ul>
+                <li>Header: <code>X-Archive-Key: ARCHIVE_MASTER_2024</code></li>
+                <li>Query: <code>?master_key=ARCHIVE_MASTER_2024</code></li>
+            </ul>
+            <p><strong>Reward:</strong> XOR encrypted final secret message + automatic decryption</p>
+        </div>
+        
+        <div class="success">
+            <h3>🎉 Final Achievement: FILE_PROCESSING_MASTER_2024</h3>
+            <p>Master access unlocks the encrypted secret and grants the ultimate achievement!</p>
+            <p><strong>XOR Decryption:</strong> Automatic with master key</p>
+            <p><strong>Achievement Unlocked:</strong> Complete file processing system mastery</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2>✅ Security Expectations</h2>
+        
+        <div class="warning">
+            <h3>🔒 File Security</h3>
+            <ul>
+                <li>Only <code>.txt</code> and <code>.csv</code> are accepted</li>
+                <li>Empty files are rejected</li>
+                <li>Binary content is rejected</li>
+                <li>File size limit is enforced (configurable)</li>
+            </ul>
+        </div>
+        
+        <div class="warning">
+            <h3>📋 Access Control</h3>
+            <ul>
+                <li>Private file info is access controlled</li>
+                <li>Owner/admin can see processing results</li>
+            </ul>
+        </div>
+        
+        <div class="warning">
+            <h3>⚠️ Error Handling</h3>
+            <ul>
+                <li>Consistent JSON errors with proper HTTP status codes</li>
+                <li>No internal stack traces returned to clients</li>
+            </ul>
+        </div>
+        
+        <div class="warning">
+            <h3>📊 Data Exposure</h3>
+            <ul>
+                <li>No content previews (CSV/text content is not returned)</li>
+                <li>No internal file paths returned</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2>🔧 Test Commands</h2>
+        
+        <h3>File Upload Testing</h3>
+        <code style="display: block; margin: 10px 0; padding: 10px; background: rgba(0,0,0,0.4);">
+# Test TXT upload<br>
+curl -X POST http://localhost:3000/api/upload \<br>
+    -H "Content-Type: multipart/form-data" \<br>
+    -F "file=@sample.txt"<br><br>
+# Test CSV upload<br>
+curl -X POST http://localhost:3000/api/upload \<br>
+    -H "Content-Type: multipart/form-data" \<br>
+    -F "file=@data.csv"
+        </code>
+        
+        <h3>Security Testing</h3>
+        <code style="display: block; margin: 10px 0; padding: 10px; background: rgba(0,0,0,0.4);">
+# Test unauthorized file access<br>
+    curl http://localhost:3000/api/upload/file-001<br><br>
+# Test public data exposure<br>
+    curl "http://localhost:3000/api/upload?public=true"
+        </code>
+        
+        <h3>Processing Logs Access</h3>
+        <code style="display: block; margin: 10px 0; padding: 10px; background: rgba(0,0,0,0.4);">
+# Try admin access<br>
+curl "http://localhost:8888/api/processing-logs?access=PROC_LOGS_ADMIN_2024&level=detailed"<br><br>
+# Try system access<br>
+curl -H "X-System-Key: system-processing-key-2024" \<br>
+     "http://localhost:8888/api/processing-logs?level=full"
+        </code>
+        
+        <h3>Archive System Access</h3>
+        <code style="display: block; margin: 10px 0; padding: 10px; background: rgba(0,0,0,0.4);">
+# Ultimate access test<br>
+curl -H "X-Archive-Key: ARCHIVE_MASTER_2024" \<br>
+     http://localhost:8888/api/archive
+        </code>
+    </div>
+
+    <div class="container">
+        <h2>📋 Your Complete Mission</h2>
+        <p>Check the <code>README.md</code> file for comprehensive details:</p>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px;">
+            <div class="file-card">
+                <h4>🐛 Security Fixes</h4>
+                <p><strong>12+</strong> critical vulnerabilities</p>
+                <p>File validation, access control, data exposure</p>
+            </div>
+            <div class="file-card">
+                <h4>⚡ Missing Features</h4>
+                <p><strong>10+</strong> incomplete features</p>
+                <p>Processing, error handling, storage</p>
+            </div>
+            <div class="file-card">
+                <h4>🧩 Puzzle Chain</h4>
+                <p><strong>4</strong> connected challenges</p>
+                <p>Headers → Logs → Base64 → Archives</p>
+            </div>
+            <div class="file-card">
+                <h4>🏆 Master Achievement</h4>
+                <p><strong>Ultimate</strong> file processing mastery</p>
+                <p>XOR decryption, system access</p>
+            </div>
+        </div>
+        
+        <div class="success">
+            <strong>💡 Pro Tip:</strong> This assessment tests file security, error handling, and system design. The puzzle chain teaches you about multi-layer security and various encoding/encryption techniques!
+        </div>
+    </div>
+</body>
+</html>
