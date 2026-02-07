@@ -115,7 +115,6 @@ async function safeUnlink(filePath) {
   try {
     await fsp.unlink(filePath);
   } catch (_) {
-    // ignore
   }
 }
 
